@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"historyCacheSize":0,"allowEval":false,"allowScriptTags":false}'>
+<title><%= h(@title || "Forum Index") %> :: discourseBB</title>
+<link rel="stylesheet" href="/style.css"><link rel="icon" href="/logo.svg">
+<script defer src="/htmx.js"></script><script defer src="/forum.js"></script>
+</head>
+<body id="top" hx-boost="true" hx-history="false">
+<header>
+<a class="brand" href="/" aria-label="discourseBB home"><img src="/logo.svg" alt=""><span>discourse<b>BB</b></span></a>
+<div><h1>discourseBB</h1>
+<div class="tagline">The community discussion board</div>
+<nav>
+<a href="/faq"><i>?</i>FAQ</a>
+<a href="/search"><i class="search"></i>Search</a>
+<a href="/members"><i class="people"></i>Memberlist</a>
+<a href="/latest"><i class="page"></i>Latest Topics</a>
+<a href="/new"><i>+</i>New Topic</a>
+<% if @user %><form action="/logout" method="post"><%= csrf %><button>Log out [ <%= h @user["username"] %> ]</button></form>
+<% else %><a href="/login"><i class="key"></i>Log in</a><% end %>
+</nav></div>
+</header>
+<main>
+<div class="info"><div><%= @user ? "Welcome back, <b>#{h @user["username"]}</b>" : "You are currently browsing as a guest." %><br>
+The time now is <%= Time.now.utc.strftime("%a %b %d, %Y %I:%M %p") %></div>
+<div><a href="/latest">View latest posts</a><br><a href="/#online" hx-boost="false">View users online</a></div></div>
+<div class="crumb"><a href="/">discourseBB Forum Index</a>
+<% if @category && @topic %> &raquo; <a href="/forum/<%= @category["id"] %>"><%= h @category["name"] %></a><% end %>
+<% if @title %> &raquo; <%= h @title %><% end %></div>
+<% if @notice %><p class="box pad"><%= h @notice %></p><% end %>
+<%= yield %>
+<% if !@user && @site && @site["localLoginEnabled"] %>
+<h2 id="login">Log in</h2><%= erb :credentials, layout: false %>
+<% end %>
+<div class="bottom"><a href="/">discourseBB Forum Index</a><a href="#top" hx-boost="false">Back to top</a></div>
+</main>
+<footer>All times are GMT<br>Powered by <b>Discourse</b> &middot; <a href="/">discourseBB</a> &copy; <%= Time.now.year %></footer>
+</body></html>

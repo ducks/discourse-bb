@@ -1,0 +1,30 @@
+<table class="forums">
+<colgroup><col class="icon"><col><col class="count"><col class="count"><col class="last"></colgroup>
+<thead><tr><th colspan="2">Forum</th><th class="count">Topics</th><th class="count">Posts</th><th>Last Post</th></tr></thead>
+<% groups = @categories.values.partition { |c| !%w[General Uncategorized].include?(c["name"]) && c["name"] != "Site Feedback" } %>
+<% groups.zip(["Community Forums", "General Discussion"]).each do |categories, label| next if categories.empty? %>
+<tbody><tr><td class="section" colspan="5"><%= label %></td></tr>
+<% categories.sort_by { |c| -c["topicCount"].to_i }.each do |c| %>
+<% details = @details[c["id"]] || {}
+   recent = @topics.select { |t| t["categoryId"] == c["id"] }
+   last = recent.first
+   posts = [recent.sum { |t| t["postsCount"] }, details["post_count"].to_i].max
+   partial = recent.size < c["topicCount"].to_i && posts > details["post_count"].to_i %>
+<tr><td class="icon"><%= folder(recent.any? { |t| fresh?(t) }) %></td>
+<td><a class="name" href="/forum/<%= c['id'] %>"><%= h c["name"] %></a>
+<div class="excerpt"><%= h(details["description_text"] || last&.dig("excerpt")) %></div></td>
+<td class="count"><%= number c["topicCount"] %></td>
+<td class="count"><%= posts.zero? && c["topicCount"].to_i.positive? ? "?" : number(posts) %><%= "+" if partial %></td>
+<td class="last"><% if last %><%= date last["bumpedAt"] %><br>
+<a href="/thread/<%= last["id"] %>" title="<%= h last["title"] %>"><%= h(@latest.dig(last["id"], "last_poster_username") || (last["postsCount"] == 1 ? last["username"] : last["title"])) %> <span class="jump" aria-label="Open topic"></span></a>
+<% else %><a href="/forum/<%= c["id"] %>">Browse forum</a><% end %></td></tr>
+<% end %></tbody>
+<% end %>
+</table>
+<div class="legend"><%= folder(true) %> New posts <%= folder(false) %> No new posts</div>
+<h2 id="online">Who is Online</h2>
+<section class="box online"><img src="/logo.svg" alt="" width="46">
+<div><% if @stats %><p>Our users have posted a total of <b><%= number @stats["posts_count"] %></b> posts in <b><%= number @stats["topics_count"] %></b> topics<br>We have <b><%= number @stats["users_count"] %></b> registered users</p><% end %>
+<% names = @online.compact.uniq; guests = @online.count(nil) %>
+<p>In total there <%= names.size + guests == 1 ? "is" : "are" %> <b><%= names.size + guests %></b> online on discourseBB :: <b><%= names.size %></b> Registered and <b><%= guests %></b> Guests<br>Registered Users: <strong><%= names.empty? ? "None" : h(names.join(", ")) %></strong></p></div></section>
+<small class="note">This data is based on users active over the past fifteen minutes.</small>

@@ -1,0 +1,14 @@
+<div class="toolbar"><a class="action" href="/new?forum=<%= @category&.dig('id') %>">new topic</a><%= erb :pages, layout: false %></div>
+<table class="topics"><colgroup><col class="icon"><col><col class="count"><col class="starter"><col class="last"></colgroup>
+<thead><tr><th colspan="2">Topics</th><th class="count">Replies</th><th class="starter">Author</th><th>Last Post</th></tr></thead>
+<tbody><tr><td class="section" colspan="5"><%= h @title %></td></tr>
+<% @topics.each do |t| %>
+<tr><td class="icon"><%= folder(fresh?(t)) %></td>
+<td><a class="name" href="/thread/<%= t["id"] %>"><%= h t["title"] %></a>
+<small><%= h @categories.dig(t["categoryId"],"name") %></small></td>
+<td class="count"><%= number(t["postsCount"] - 1) %></td>
+<td class="starter"><%= h t["username"] %></td>
+<td class="last"><%= date t["bumpedAt"] %> <a class="jump" aria-label="Open topic" href="/thread/<%= t["id"] %>"></a></td></tr>
+<% end %></tbody></table>
+<% if @topics.empty? %><p class="box pad">There are no visible topics in this forum.</p><% end %>
+<%= erb :pages, layout: false %>

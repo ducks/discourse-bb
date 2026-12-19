@@ -1,0 +1,9 @@
+<table><thead><tr><th>Username</th><th>Posts</th><th>Topics</th><th>Likes received</th></tr></thead>
+<tbody><% @members.fetch("directory_items").each do |row| %>
+<tr><td><b><%= h row.dig("user","username") %></b></td>
+<% %w[post_count topic_count likes_received].each do |key| %><td class="num"><%= number row[key] %></td><% end %></tr>
+<% end %></tbody></table>
+<div class="pages"><% page = [params[:page].to_i, 0].max %>
+<% if page > 0 %><a href="?page=<%= page-1 %>">Previous</a><% end %>
+Page <%= page+1 %>
+<% if @members.dig("meta","load_more_directory_items") && @members["directory_items"].size == @members.dig("meta","per_page") %><a href="?page=<%= page+1 %>">Next</a><% end %></div>
